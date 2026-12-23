@@ -63,7 +63,7 @@ where one browser process used a full processor core for about 26 minutes.
 | Data | Source | Licence |
 |---|---|---|
 | BOTS v1 and v3 | Splunk: [botsv1](https://github.com/splunk/botsv1), [botsv3](https://github.com/splunk/botsv3) | CC0 1.0 |
-| Email in case 01 | [phishing_pot](https://github.com/rf-peixoto/phishing_pot) | See the project. The raw email is not included here |
+| Email in case 01 | [phishing_pot](https://github.com/rf-peixoto/phishing_pot) | [CC BY-NC 4.0](https://github.com/rf-peixoto/phishing_pot/blob/main/LICENSE). Only findings and short quotes are used, not the raw email |
 | Case 11 | Personal Azure lab, account names removed | - |
 
-No dataset is stored in this repository. Text and configuration: [MIT](LICENSE).
+No dataset is stored in this repository. The tickets, documents and configuration are under the [MIT licence](LICENSE); material from the sources above keeps its own licence.
