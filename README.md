@@ -1,7 +1,7 @@
 # SOC Investigation Casebook
 
 12 security alerts investigated from first alert to verdict, each written as a short SOC ticket:
-timeline, evidence with the query that produced it, MITRE ATT&CK, verdict, next steps, and what the logs could **not** show.
+timeline, the key evidence with its queries, MITRE ATT&CK, verdict, next steps, and what the logs could **not** show.
 
 **Tools:** Splunk (SPL), Microsoft Sentinel (KQL), Sysmon, Windows logs, FortiGate, Suricata, Azure AD, Microsoft 365, AWS CloudTrail, osquery
 
@@ -10,7 +10,7 @@ timeline, evidence with the query that produced it, MITRE ATT&CK, verdict, next 
 
 ## Results
 - **11 true positives and 1 false positive.** The false positive led to a corrected and re-tested detection rule.
-- **36 Splunk queries**, each run again exactly as printed before publishing. That check found wrong numbers, which were corrected.
+- **42 Splunk queries**, each tested on the data. A second review re-tested doubtful claims. Both found mistakes, which were corrected.
 - **Three groups of tickets turned out to be one incident each.** The links are shown below.
 
 ## The cases

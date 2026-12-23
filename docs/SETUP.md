@@ -30,11 +30,10 @@ sudo systemctl restart Splunkd   # or: sudo -u splunk /opt/splunk/bin/splunk res
 ## 3. What the app does
 | File | Purpose |
 |---|---|
-| `indexes.conf` | Keeps the data for 50 years. Splunk's default is about 6 years, and data from 2016 and 2018 would be **deleted** soon after the start |
 | `props.conf`, `transforms.conf` | Read the fields of Sysmon events and of the JSON logs, without extra add-ons |
 | `user-prefs.conf` | Shows times in UTC |
 
-Copy the app **before** the first start with the data.
+The settings are in the `default` folder, as usual for a shared app. Your own changes belong in a `local` folder, which Splunk reads first.
 
 ## 4. Check the result
 Set the time range to **All time**, then run:
@@ -50,5 +49,9 @@ Then run the first query of [case 03](../cases/03-password-guessing/CASE.md). It
 If the columns are empty, the app is missing or Splunk was not restarted.
 
 ## 5. Notes
-- Every query in the tickets expects the time range *All time*. Two charts carry their own time window, or the chart would have too many points.
+- **Splunk deletes old data.** The two data sets keep events for about 12 years (`frozenTimePeriodInSecs`), so the 2016 data would disappear in August 2028.
+  To use it after that, set a higher value in `indexes.conf` before that date.
+- The BOTS pages list many official add-ons. They are not needed for these tickets, but without them some field names differ from other write-ups.
+- Not tested: this guide was written from one working installation and has not been repeated on an empty machine.
+- Every query in the tickets expects the time range *All time*. Where a shorter time matters, it is written in the query.
 - Cases 01 and 11 do not use Splunk.

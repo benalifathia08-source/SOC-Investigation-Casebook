@@ -16,7 +16,7 @@ A fact and a conclusion are never mixed. "Likely" and "probable" mean that no lo
 | Public Splunk data (BOTS) instead of closed training platforms | Anyone can repeat the queries. The licence (CC0) allows publishing results | The data is well known and solutions exist online, so the value is in the reasoning, not in the discovery |
 | BOTS v1 *and* v3 | v1 covers web, Windows and firewall. v3 adds Azure AD, Microsoft 365, AWS and Linux | Two data sets to load |
 | BOTS v1 "attack only" version | 135 MB instead of several GB, fits a small virtual machine | Little normal traffic, so false alarm rates cannot be measured |
-| One small own Splunk app instead of many add-ons | Every setting is visible in this repository and there is less to install | Field names can differ from other BOTS write-ups |
+| One small own Splunk app instead of the many add-ons BOTS lists | Every setting is visible in this repository and there is less to install | Field names can differ from other BOTS write-ups |
 | Two cases outside Splunk (01, 11) | Email and Sentinel are daily SOC work | They cannot be repeated from this repository alone |
 | One false positive included | Most real alerts are not attacks. Closing one correctly is a skill of its own | - |
 | Case 06 uses the firewall log only | An analyst often has no access to the computer | The cause stays a guess until case 05 confirms it |
@@ -31,7 +31,10 @@ A fact and a conclusion are never mixed. "Likely" and "probable" mean that no lo
 - Case 01: the raw email is not published, because its headers identify the person who received it.
 
 ## How the numbers were checked
-- All 36 Splunk queries were copied out of the finished tickets and run again over the whole data set. Differences were corrected in the ticket.
+- All 42 Splunk queries were run on the data set as printed. Differences were corrected in the ticket.
+- A second review tried to prove the tickets wrong. It corrected cases 04, 05, 07, 08 and 12, for example a missing download server and a wrong
+  statement about the second factor.
+- The queries cover the key findings, not every line of a timeline. For the other lines, the *Source* column names the log.
 - Screenshots were taken from those same queries. To save space the page is cut to the search and its result; long results are not shown to the end.
 - A script ([`check_tickets.py`](../scripts/check_tickets.py)) runs on every change. It checks that each ticket has all sections, that links and
   pictures exist, and that no public address is left clickable in the text. It cannot check whether a conclusion is right.
