@@ -21,6 +21,7 @@ A fact and a conclusion are never mixed. "Likely" and "probable" mean that no lo
 | One false positive included | Most real alerts are not attacks. Closing one correctly is a skill of its own | - |
 | Case 06 uses the firewall log only | An analyst often has no access to the computer | The cause stays a guess until case 05 confirms it |
 | Same ticket layout everywhere | A reader finds the verdict in seconds | Some sections are short |
+| Alerts look for behaviour, not for known addresses | Addresses and file names change with every attack | Harmless programs can behave the same way, so each alert lists its possible false alarms |
 | ATT&CK sub-technique only when the log shows it | A wrong precise label is worse than a correct general one | Case 07 stays at "Phishing" |
 
 ## Safety rules

@@ -91,3 +91,5 @@ the outgoing connection (Sysmon and FortiGate).
 
 ## Lesson
 Two simple alerts would have caught this early: "web server process starts a command prompt" and "web server opens a connection to the internet".
+
+Built from this ticket: [alert A1](../../docs/ALERTS.md#a1-web-server-starts-a-command-shell).

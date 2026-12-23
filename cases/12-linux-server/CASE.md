@@ -99,3 +99,5 @@ Confirmed. The web traffic and the process log on the server show the same comma
 
 ## Lesson
 A simple daily check finds this: only `root` should have UID 0.
+
+Built from this ticket: [alert A4](../../docs/ALERTS.md#a4-new-linux-account-with-root-rights).

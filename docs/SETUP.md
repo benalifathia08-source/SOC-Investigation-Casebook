@@ -10,7 +10,7 @@ Used here: Ubuntu 24.04 virtual machine, 2 processors, 6 GB memory, about 15 GB 
 3. Install it, start it once and choose your own admin password. Run it as the user `splunk`, not as root.
 4. Allow port 8000 only from your lab network. Example: `sudo ufw allow from <your lab network> to any port 8000 proto tcp`
 
-The trial licence lasts 60 days. After that, Splunk Free can still search.
+The trial licence lasts 60 days. After that, Splunk Free can still search, but it cannot run alerts on a schedule.
 
 ## 2. Add the data
 Both sets are already indexed, so they do not use the daily licence volume.
@@ -31,6 +31,7 @@ sudo systemctl restart Splunkd   # or: sudo -u splunk /opt/splunk/bin/splunk res
 | File | Purpose |
 |---|---|
 | `props.conf`, `transforms.conf` | Read the fields of Sysmon events and of the JSON logs, without extra add-ons |
+| `savedsearches.conf`, `macros.conf` | The four [alerts](ALERTS.md), installed switched off |
 | `user-prefs.conf` | Shows times in UTC |
 
 The settings are in the `default` folder, as usual for a shared app. Your own changes belong in a `local` folder, which Splunk reads first.

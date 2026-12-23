@@ -75,3 +75,5 @@ index=botsv1 sourcetype=fgt_traffic dstport=6892 | stats dc(dstip) as addresses 
 
 ## Lesson
 A useful alert: one workstation contacting more than a few hundred different addresses on one port within a minute.
+
+Built from this ticket: [alert A3](../../docs/ALERTS.md#a3-one-machine-contacts-hundreds-of-addresses).

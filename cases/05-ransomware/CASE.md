@@ -132,3 +132,5 @@ Confirmed ransomware. The process chain, the deleted backups, the network alert 
 ## Lesson
 There were 15 minutes between the first Cerber alert (16:49:24) and the first encrypted file on the server (17:04:33).
 Isolating the workstation in that time would have saved the shared files.
+
+Built from this ticket: [alert A2](../../docs/ALERTS.md#a2-windows-recovery-is-being-removed).

@@ -11,6 +11,7 @@ timeline, the key evidence with its queries, MITRE ATT&CK, verdict, next steps, 
 ## Results
 - **11 true positives and 1 false positive.** The false positive led to a corrected and re-tested detection rule.
 - **42 Splunk queries**, all tested on the public data, so that anyone can repeat them ([how they were checked](docs/METHOD.md#how-the-numbers-were-checked)).
+- **4 Splunk alerts** built from the tickets, each tested on the attack and on normal activity ([details](docs/ALERTS.md)).
 - **Three groups of tickets turned out to be one incident each**, as the diagram below shows.
 
 ## The cases
@@ -55,8 +56,9 @@ where one browser process used a full processor core for about 26 minutes.
 
 ## Documentation
 - [Method and decisions](docs/METHOD.md): how a ticket is investigated, why these tools and data, how the numbers were checked, known limits
+- [Alerts](docs/ALERTS.md): four alerts that would catch these attacks, how they were tested, and what they miss
 - [Setup](docs/SETUP.md): build the same Splunk lab and run every query
-- [Splunk app](splunk/soc_casebook): the small configuration that makes the fields readable
+- [Splunk app](splunk/soc_casebook): the small configuration that makes the fields readable and holds the alerts
 - [Ticket template](_template/CASE.md)
 
 ## Data and credits
