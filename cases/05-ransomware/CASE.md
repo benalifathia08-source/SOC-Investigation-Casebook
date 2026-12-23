@@ -1,0 +1,93 @@
+# Case 05: Ransomware from a USB stick
+
+| | |
+|---|---|
+| **Alert** | "Ransomware/Cerber" network alert from a workstation |
+| **Severity** | Critical: files encrypted on the workstation and on a file server |
+| **Verdict** | True positive |
+| **Status** | Escalated to L2 / incident response |
+| **Data source** | Splunk BOTS v1: Sysmon, Windows registry and security logs, DNS, Suricata |
+| **Event date** | 2016-08-24, times in UTC |
+
+> Indicators are defanged in the text. Queries keep the real values so that they run.
+
+## Summary
+The user `bob.smith` opened a Word file from a USB stick on `we8105desk`. It started a script that downloaded the Cerber ransomware.
+About 21 minutes later, files on the workstation and on a shared folder of `we9041srv` were encrypted.
+
+## Timeline
+| Time | Event | Source |
+|---|---|---|
+| 16:42:16 | USB stick `MIRANDA_PRI` plugged in | Registry |
+| 16:43:12 | Word opens `D:\Miranda_Tate_unveiled.dotm` | Sysmon |
+| 16:43:21 | Word starts `cmd.exe`, which writes and runs `20429.vbs` | Sysmon |
+| 16:48:12 | Lookup of `solidaritedeproximite[.]org` | DNS |
+| 16:48:21 | Downloaded program `121214.tmp` runs | Sysmon |
+| 16:49:23 | Windows backup copies deleted | Sysmon |
+| 16:49:24 | First "Cerber" alert | Suricata |
+| 17:04:33 | Encryption of files starts | Security log |
+| 17:15:12 | Ransom page looked up | DNS |
+
+## Evidence
+**1. How did it start?**
+```spl
+index=botsv1 sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 Computer="we8105desk*"
+  (CommandLine="*Miranda_Tate*" OR CommandLine="*20429.vbs*" OR CommandLine="*121214.tmp*")
+| eval parent=mvindex(split(ParentImage,"\\"),-1), command=substr(CommandLine,1,110)
+| table _time parent command | sort _time
+```
+Word starting a command prompt that runs a script from a user folder is not normal document behaviour.
+
+![Processes started by the document](../../docs/screenshots/05-ransomware.jpg)
+
+**2. Was recovery blocked?**
+```spl
+index=botsv1 sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 Computer="we8105desk*"
+  (CommandLine="*shadow*" OR CommandLine="*bcdedit*")
+| table _time ParentImage CommandLine | sort _time
+```
+`vssadmin` and `wmic` delete the backup copies, `bcdedit` turns off repair at start-up. Together these are typical of ransomware.
+
+**3. What did the network sensor say?**
+```spl
+index=botsv1 sourcetype=suricata event_type=alert src_ip=192.168.250.100 cerber
+| stats count min(_time) as first by alert.signature alert.signature_id | convert ctime(first)
+```
+This names the family: Cerber.
+
+**4. Did it reach other machines?**
+```spl
+index=botsv1 host=we9041srv sourcetype=wineventlog:security EventCode=5145 "*.cerber*" Account_Name=bob.smith
+| stats count dc(Relative_Target_Name) as files min(_time) as first max(_time) as last by Source_Address
+| convert ctime(first) ctime(last)
+```
+Yes. 970 different `.cerber` names on the file server, all written from the workstation with the rights of `bob.smith`.
+
+## MITRE ATT&CK
+| Technique | Why |
+|---|---|
+| T1091 Replication Through Removable Media | Arrived on a USB stick |
+| T1204.002 User Execution: Malicious File | The user opened the document |
+| T1059.005 Visual Basic | `20429.vbs` |
+| T1105 Ingress Tool Transfer | Program downloaded as a `.jpg` |
+| T1070.004 File Deletion | The first copy deletes itself |
+| T1490 Inhibit System Recovery | Backup copies deleted |
+| T1486 Data Encrypted for Impact | Files renamed to `.cerber` |
+
+## Verdict and reasoning
+Confirmed ransomware. The process chain, the deleted backups, the network alert and the renamed files all agree.
+
+**Limits**
+- The firewall and the web filter let the download pass, and there is no sign that files were stolen before encryption.
+- Four `.cerber` names were also touched by 192.168.69[.]103 with the Administrator account. A backup or admin tool is likely. This must be confirmed.
+- The logs do not show who prepared the USB stick or whether the user knew.
+
+## Containment and escalation
+1. Isolate `we8105desk` now, and take the shared folder offline.
+2. Disable `bob.smith` until his sessions and password are reset.
+3. Search all machines for the domains, the file names and the USB serial number. Keep the USB stick as evidence.
+4. Restore files from an offline backup. Rebuild the workstation.
+
+## Lesson
+There were 15 minutes between the first Cerber alert (16:49:24) and the first encrypted file on the server (17:04:33).
+Isolating the workstation in that time would have saved the shared files.
