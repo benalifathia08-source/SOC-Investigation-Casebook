@@ -12,7 +12,7 @@
 > Indicators are defanged in the text. Queries keep the real values so that they run.
 
 ## Summary
-The alert says "blocked", so `BTUN-L` is fine. Searching for the same cause on other computers shows that `BSTOLL-L` had no such protection:
+The alert says "blocked", so `BTUN-L` is fine. Searching for the same cause on other computers shows a second one, `BSTOLL-L`, with no alert:
 a browser tab used a full processor core there for about 26 minutes. The source is the forum `www.brewertalk[.]com`.
 
 ## Timeline

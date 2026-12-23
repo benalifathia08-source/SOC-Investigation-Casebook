@@ -6,12 +6,12 @@ timeline, the key evidence with its queries, MITRE ATT&CK, verdict, next steps, 
 **Tools:** Splunk (SPL), Microsoft Sentinel (KQL), Sysmon, Windows logs, FortiGate, Suricata, Azure AD, Microsoft 365, AWS CloudTrail, osquery
 
 > These are training and lab cases, not incidents from a real company. 10 cases use Splunk's public "Boss of the SOC" data,
-> one uses an email from a public honeypot, and one comes from an own Azure lab.
+> one uses an email from a public honeypot, and one comes from a personal Azure lab.
 
 ## Results
 - **11 true positives and 1 false positive.** The false positive led to a corrected and re-tested detection rule.
-- **42 Splunk queries**, each tested on the data. A second review re-tested doubtful claims. Both found mistakes, which were corrected.
-- **Three groups of tickets turned out to be one incident each.** The links are shown below.
+- **42 Splunk queries**, all tested on the public data, so that anyone can repeat them ([how they were checked](docs/METHOD.md#how-the-numbers-were-checked)).
+- **Three groups of tickets turned out to be one incident each**, as the diagram below shows.
 
 ## The cases
 | # | Ticket | Severity | Verdict | Main logs |
@@ -29,7 +29,8 @@ timeline, the key evidence with its queries, MITRE ATT&CK, verdict, next steps, 
 | 11 | ["New credential added to an app"](cases/11-sentinel-false-positive/CASE.md) | Informational | **False positive** | Sentinel, Entra ID |
 | 12 | [Linux web server taken over from inside](cases/12-linux-server/CASE.md) | Critical | True positive | osquery, syslog, web traffic, Cisco ASA |
 
-Short on time? Read **08** (an alert that looks solved but is not), **06** (firewall log only) and **11** (a false alarm and its fix).
+**Good starting points:** [08](cases/08-malicious-shared-file/CASE.md) (an alert that looks solved but is not),
+[06](cases/06-firewall-traffic/CASE.md) (firewall log only) and [11](cases/11-sentinel-false-positive/CASE.md) (a false alarm and its fix).
 
 ## How the tickets connect
 ```mermaid
@@ -53,7 +54,7 @@ where one browser process used a full processor core for about 26 minutes.
 ![Processor use of one browser process, from 0 to 100 percent and back](docs/screenshots/10-coin-miner.jpg)
 
 ## Documentation
-- [Method and decisions](docs/METHOD.md): how a ticket is worked, why these tools and data, how the numbers were checked, known limits
+- [Method and decisions](docs/METHOD.md): how a ticket is investigated, why these tools and data, how the numbers were checked, known limits
 - [Setup](docs/SETUP.md): build the same Splunk lab and run every query
 - [Splunk app](splunk/soc_casebook): the small configuration that makes the fields readable
 - [Ticket template](_template/CASE.md)
@@ -63,6 +64,6 @@ where one browser process used a full processor core for about 26 minutes.
 |---|---|---|
 | BOTS v1 and v3 | Splunk: [botsv1](https://github.com/splunk/botsv1), [botsv3](https://github.com/splunk/botsv3) | CC0 1.0 |
 | Email in case 01 | [phishing_pot](https://github.com/rf-peixoto/phishing_pot) | See the project. The raw email is not included here |
-| Case 11 | Own Azure lab, account names removed | - |
+| Case 11 | Personal Azure lab, account names removed | - |
 
 No dataset is stored in this repository. Text and configuration: [MIT](LICENSE).

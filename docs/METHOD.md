@@ -1,6 +1,6 @@
 # Method and decisions
 
-## How each ticket is worked
+## How each ticket is investigated
 1. **Read the alert** and write down what it claims.
 2. **Check the claim** in the log that raised it.
 3. **Widen the search:** same address, same user, same file, other computers.
@@ -16,7 +16,7 @@ A fact and a conclusion are never mixed. "Likely" and "probable" mean that no lo
 | Public Splunk data (BOTS) instead of closed training platforms | Anyone can repeat the queries. The licence (CC0) allows publishing results | The data is well known and solutions exist online, so the value is in the reasoning, not in the discovery |
 | BOTS v1 *and* v3 | v1 covers web, Windows and firewall. v3 adds Azure AD, Microsoft 365, AWS and Linux | Two data sets to load |
 | BOTS v1 "attack only" version | 135 MB instead of several GB, fits a small virtual machine | Little normal traffic, so false alarm rates cannot be measured |
-| One small own Splunk app instead of the many add-ons BOTS lists | Every setting is visible in this repository and there is less to install | Field names can differ from other BOTS write-ups |
+| One small custom Splunk app instead of the many add-ons BOTS lists | Every setting is visible in this repository and there is less to install | Field names can differ from other BOTS write-ups |
 | Two cases outside Splunk (01, 11) | Email and Sentinel are daily SOC work | They cannot be repeated from this repository alone |
 | One false positive included | Most real alerts are not attacks. Closing one correctly is a skill of its own | - |
 | Case 06 uses the firewall log only | An analyst often has no access to the computer | The cause stays a guess until case 05 confirms it |
@@ -32,10 +32,9 @@ A fact and a conclusion are never mixed. "Likely" and "probable" mean that no lo
 
 ## How the numbers were checked
 - All 42 Splunk queries were run on the data set as printed. Differences were corrected in the ticket.
-- A second review tried to prove the tickets wrong. It corrected cases 04, 05, 07, 08 and 12, for example a missing download server and a wrong
-  statement about the second factor.
+- A second review looked for claims that the logs do not support. It led to corrections in cases 04, 05, 07, 08 and 12.
 - The queries cover the key findings, not every line of a timeline. For the other lines, the *Source* column names the log.
-- Screenshots were taken from those same queries. To save space the page is cut to the search and its result; long results are not shown to the end.
+- Screenshots were taken from those same queries. They are cropped to the search and its result, and long results are cut off.
 - A script ([`check_tickets.py`](../scripts/check_tickets.py)) runs on every change. It checks that each ticket has all sections, that links and
   pictures exist, and that no public address is left clickable in the text. It cannot check whether a conclusion is right.
 
@@ -43,5 +42,5 @@ A fact and a conclusion are never mixed. "Likely" and "probable" mean that no lo
 - **BOTS v3 mixes days.** Its authors moved events recorded on different days to 20 August 2018. In case 09 the CloudTrail file names are from July 2018 and an
   email header is from September 2018. The order of events *between* log sources is therefore not always real. The tickets say so where it matters.
 - **Clocks and log types differ.** FortiGate writes a line when a connection ends, and osquery reports up to a minute late. Small differences are expected.
-- **Attack data only.** No alert here had to be found among a normal day's thousands, and there was no time pressure and nobody to call.
+- **Mostly attack data.** The alerts did not have to be found among thousands of normal ones, there was no time pressure, and there was no user to call.
 - **"Nothing found" is not "nothing there".** It means that these logs do not show it.

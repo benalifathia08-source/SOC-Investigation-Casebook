@@ -125,7 +125,7 @@ Confirmed ransomware. The process chain, the deleted backups, the network alert 
 
 ## Containment and escalation
 1. Isolate `we8105desk` now, and take the shared folder offline.
-2. Disable `bob.smith` until his sessions and password are reset.
+2. Disable the account `bob.smith` until its sessions and password are reset.
 3. Block 92.222.104[.]182 and the domains. Search all machines for them, the file names and the USB serial number. Keep the USB stick as evidence.
 4. Restore files from an offline backup. Rebuild the workstation.
 

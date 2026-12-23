@@ -6,7 +6,7 @@
 | **Severity** | High by default, lowered to Informational after the check |
 | **Verdict** | False positive |
 | **Status** | Closed, rule corrected and tested again |
-| **Data source** | Own Azure lab: Microsoft Entra ID audit log in Sentinel |
+| **Data source** | Personal Azure lab: Microsoft Entra ID audit log in Sentinel |
 | **Event date** | 2026-12-22, times in UTC |
 
 > Account names, addresses and tenant details are left out.
