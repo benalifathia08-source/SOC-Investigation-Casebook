@@ -34,14 +34,14 @@ Short on time? Read **08** (an alert that looks solved but is not), **06** (fire
 ## How the tickets connect
 ```mermaid
 flowchart LR
-  subgraph A["Website attack, 10 Aug 2016"]
-    C02["02 Scan"] --> C03["03 Password found"] --> C04["04 Website taken over"]
+  subgraph C["Cloud to server, 20 Aug 2018"]
+    C07["07 Accounts stolen"] --> C08["08 Malicious file shared"] --> C12["12 Linux server taken over"]
   end
   subgraph B["Ransomware, 24 Aug 2016"]
     C05["05 Seen on the workstation"] --- C06["06 Seen on the firewall"]
   end
-  subgraph C["Cloud to server, 20 Aug 2018"]
-    C07["07 Accounts stolen"] --> C08["08 Malicious file shared"] --> C12["12 Linux server taken over"]
+  subgraph A["Website attack, 10 Aug 2016"]
+    C02["02 Scan"] --> C03["03 Password found"] --> C04["04 Website taken over"]
   end
 ```
 Cases 01, 09, 10 and 11 stand alone.
