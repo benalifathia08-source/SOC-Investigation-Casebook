@@ -30,18 +30,26 @@ a browser tab used a full processor core there for about 26 minutes. The source 
 ```spl
 index=botsv3 sourcetype=symantec:ep:security:file
 | rex "^[^,]+,[^,]+,(?<pc>[^,]+)," | rex "\[SID: (?<sid>\d+)\] (?<attack>[^.]+)\."
-| stats count min(_time) as first max(_time) as last by pc sid attack | convert ctime(first) ctime(last)
+| stats count min(_time) as first max(_time) as last by pc sid attack
+| convert ctime(first) ctime(last)
 ```
 46 blocks, all on `BTUN-L`. The remote address, 54.67.127[.]227, is the forum.
 
 **2. Who else contacted the mining service?**
 ```spl
 index=botsv3 sourcetype=stream:dns coinhive
-| stats count min(_time) as first max(_time) as last by host | convert ctime(first) ctime(last)
+| stats count min(_time) as first max(_time) as last by host
+| convert ctime(first) ctime(last)
 ```
 `BSTOLL-L` and `MKRAEUS-L`. Neither had an alert.
 
-**3. Did the miner run?**
+**3. Did the miner run?** First, search all computers for a browser process that stays above 90 %:
+```spl
+index=botsv3 sourcetype=perfmonmk:process instance="chrome*"
+| stats sum(eval(if('%_Processor_Time'>90,1,0))) as over_90 by host instance
+| where over_90>10
+```
+Only one: `chrome#4` on `BSTOLL-L`, with 136 measurements. Then its load over time:
 ```spl
 index=botsv3 sourcetype=perfmonmk:process host=BSTOLL-L instance="chrome#4"
   earliest="08/20/2018:13:30:00" latest="08/20/2018:14:15:00"

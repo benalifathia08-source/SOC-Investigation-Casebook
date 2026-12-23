@@ -27,13 +27,14 @@ a link to the whole company. Three colleagues opened it. On `FYODOR-L` the attac
 | 10:07:05 | `FYODOR-L`: Windows approval prompt bypassed with `fodhelper.exe` | Sysmon |
 | 10:08:17 | New account `svcvnc`, made administrator 18 seconds later | Windows log |
 | 10:09:44 | Scheduled task `Updater` runs PowerShell as SYSTEM | Sysmon |
-| 10:43:31 | `hdoor.exe` starts scanning 192.168.9.x | Sysmon |
+| 10:43:10 | `hdoor.exe` starts scanning 192.168.9.1 to 192.168.9.50 | Sysmon |
 
 ## Evidence
 **1. Where did the file come from?**
 ```spl
 index=botsv3 sourcetype=ms:o365:management Workload=OneDrive SourceFileName="*.lnk"
-| stats count dc(ClientIP) as addresses min(_time) as first max(_time) as last by Operation UserId
+| stats count dc(ClientIP) as addresses min(_time) as first max(_time) as last
+  by Operation UserId
 | sort first | convert ctime(first) ctime(last)
 ```
 Uploaded by the stolen account, then opened 11 times through the open link. A `.lnk` is a shortcut that can start a program, not a picture.
@@ -47,8 +48,10 @@ Three computers. The options hide the window and the content (`-w 1`, `-enc`). T
 
 **3. Who is under remote control?**
 ```spl
-index=botsv3 sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=3 DestinationIp=45.77.53.176
-| stats count min(_time) as first max(_time) as last by Computer Image DestinationPort | convert ctime(first) ctime(last)
+index=botsv3 sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational"
+  EventCode=3 DestinationIp=45.77.53.176
+| stats count min(_time) as first max(_time) as last by Computer Image DestinationPort
+| convert ctime(first) ctime(last)
 ```
 `FYODOR-L` and `ABUNGST-L` call the attacker's server again and again for two hours. `BSTOLL-L` does not appear,
 although the file was opened there a second time at 11:28:40.
@@ -56,12 +59,23 @@ although the file was opened there a second time at 11:28:40.
 **4. What did the attacker do on FYODOR-L?**
 ```spl
 index=botsv3 host=FYODOR-L sourcetype=wineventlog:security EventCode=4688
-  (New_Process_Name="*fodhelper.exe" OR New_Process_Name="*net.exe" OR New_Process_Name="*schtasks.exe" OR New_Process_Name="*whoami.exe")
+  (New_Process_Name="*fodhelper.exe" OR New_Process_Name="*net.exe" OR
+  New_Process_Name="*schtasks.exe" OR New_Process_Name="*whoami.exe")
 | rex mode=sed field=Process_Command_Line "s/(user \/add \S+) \S+/\1 (hidden)/"
 | eval command=substr(Process_Command_Line,1,110) | table _time command | sort _time
 ```
 
 ![Attacker commands on FYODOR-L](../../docs/screenshots/08-malicious-shared-file.jpg)
+
+**5. What did the task run, and what was scanned?**
+```spl
+index=botsv3 host=FYODOR-L
+  sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
+  (CommandLine="*TN Updater*" OR Image="*hdoor.exe")
+| table _time ParentImage CommandLine | sort _time
+```
+The task reads hidden code from the registry value `HKLM\Software\Microsoft\Network\debug` and runs it every day as SYSTEM.
+`hdoor.exe` gets the address range 192.168.9.1 to 192.168.9.50, the network of the servers.
 
 ## MITRE ATT&CK
 | Technique | Why |

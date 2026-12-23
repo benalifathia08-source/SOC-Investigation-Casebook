@@ -38,8 +38,10 @@ The upload comes from 40.80.148[.]42, the scanner of case 02.
 
 **2. What did the web server start?**
 ```spl
-index=botsv1 sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 Computer="we1149srv*"
-  (Image="*3791.exe" OR ParentImage="*3791.exe" OR ParentCommandLine="*3791.exe*" OR CommandLine="*imnotbatman*" OR CommandLine="*3791.exe*")
+index=botsv1 sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational"
+  EventCode=1 Computer="we1149srv*"
+  (Image="*3791.exe" OR ParentImage="*3791.exe" OR ParentCommandLine="*3791.exe*" OR
+  CommandLine="*imnotbatman*" OR CommandLine="*3791.exe*")
 | table _time User ParentImage CommandLine | sort _time
 ```
 `php-cgi.exe` starts `cmd.exe`, which starts the backdoor. A web server has no normal reason to do this.
@@ -72,10 +74,12 @@ index=botsv1 sourcetype=stream:http src_ip=192.168.250.70 dest_ip=23.22.63.114
 | T1491.002 External Defacement | Probable aim, see limits |
 
 ## Verdict and reasoning
-A confirmed takeover. The upload, the process start and the outgoing connection come from three separate log sources and match to the second.
+A confirmed takeover. Three separate log sources each show one part of it: the upload (web traffic), the process start (Sysmon) and
+the outgoing connection (Sysmon and FortiGate).
 
 **Limits**
 - The logs show the image being downloaded and renamed, but no visitor loading it. The changed front page is likely, not proven.
+- The server moved a file `1.jpeg` and gave it the new name. That this is the downloaded image is likely, but no log links the two names.
 - No new accounts, services or cleared logs were found. That does not prove there are none.
 - Firewall times are minutes later than Sysmon times, because the firewall writes a line when a connection *ends*.
 

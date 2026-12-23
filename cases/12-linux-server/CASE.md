@@ -42,7 +42,9 @@ index=botsv3 host=hoth sourcetype=syslog "new user"
 index=botsv3 sourcetype=stream:http uri_path="*saveGangster.action" http_method=POST
 | rex field=form_data "#cmd='(?<command>[^']*)"
 | rex mode=sed field=command "s/-p \S+/-p (hidden)/"
-| eval command=substr(command,1,70) | table _time src_ip http_user_agent command | sort _time
+| eval command=substr(command,1,70)
+| table _time src_ip http_user_agent command
+| sort _time
 ```
 17 requests with a command inside the form. The page and the format match the public exploit for Apache Struts, CVE-2017-9791.
 
@@ -50,17 +52,23 @@ index=botsv3 sourcetype=stream:http uri_path="*saveGangster.action" http_method=
 
 **3. From which computer?** The source 192.168.8.103 is `FYODOR-L`:
 ```spl
-index=botsv3 sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1 Computer="FYODOR-L*" CommandLine="*192.168.9.30:8080*"
-| stats count min(_time) as first max(_time) as last by Image | convert ctime(first) ctime(last)
+index=botsv3 sourcetype="XmlWinEventLog:Microsoft-Windows-Sysmon/Operational"
+  EventCode=1 Computer="FYODOR-L*" CommandLine="*192.168.9.30:8080*"
+| stats count min(_time) as first max(_time) as last by Image
+| convert ctime(first) ctime(last)
 ```
 The program is called `iexeplorer.exe`, almost like the browser.
 
 **4. Did the attacker become root?**
 ```spl
-index=botsv3 host=hoth sourcetype=osquery:results name="pack_process-monitoring_proc_events"
-  (columns.cmdline="*colonel*" OR columns.cmdline="*\"1337\"*" OR columns.cmdline="*loot*" OR columns.cmdline="\"/bin/bash\"")
+index=botsv3 host=hoth sourcetype=osquery:results
+  name="pack_process-monitoring_proc_events"
+  (columns.cmdline="*colonel*" OR columns.cmdline="*\"1337\"*" OR
+  columns.cmdline="*loot*" OR columns.cmdline="\"/bin/bash\"")
   earliest="08/20/2018:11:05:00" latest="08/20/2018:11:30:00"
-| eval command=substr('columns.cmdline',1,90) | table _time columns.uid command | sort _time
+| eval command=substr('columns.cmdline',1,90)
+| table _time columns.uid command
+| sort _time
 ```
 `./colonelnew` runs as user 111 (the web application). In the same minute a shell runs as user 0 (root). Decoded, the code calls itself an
 "Ubuntu 16.04.4 kernel priv esc" and matches the public exploit for CVE-2017-16995.
@@ -75,7 +83,7 @@ index=botsv3 host=hoth sourcetype=osquery:results name="pack_process-monitoring_
 | T1136.001 Create Account: Local Account | `tomcat7` with `UID=0` |
 
 ## Verdict and reasoning
-Confirmed. The web request, the process on the server and the firewall connection show the same command from three sides.
+Confirmed. The web traffic and the process log on the server show the same commands. The firewall confirms the connection that followed.
 
 **Limits**
 - About 1.1 MB left or entered through the remote shell, and a file `/tmp/loot.txt` was read. Its content is not in the logs. Assume that data was stolen.

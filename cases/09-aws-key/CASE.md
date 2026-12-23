@@ -31,7 +31,8 @@ A key of the AWS user `web_admin` was published on GitHub. Strangers used it, an
 **1. Who used the key?**
 ```spl
 index=botsv3 sourcetype=aws:cloudtrail userIdentity.userName=web_admin
-| stats count dc(awsRegion) as regions min(_time) as first max(_time) as last values(userAgent) as tool by sourceIPAddress
+| stats count dc(awsRegion) as regions min(_time) as first max(_time) as last
+  values(userAgent) as tool by sourceIPAddress
 | sort first | convert ctime(first) ctime(last)
 ```
 Four addresses with different tools. 139.198.18[.]205 made 637 of the 646 calls.
@@ -49,7 +50,8 @@ index=botsv3 sourcetype=aws:cloudtrail userIdentity.userName=web_admin
 **3. When was it stopped?**
 ```spl
 index=botsv3 sourcetype=aws:cloudtrail eventName=UpdateAccessKey
-| table _time userIdentity.userName requestParameters.userName requestParameters.status sourceIPAddress
+| table _time userIdentity.userName requestParameters.userName requestParameters.status
+  sourceIPAddress
 ```
 
 ## MITRE ATT&CK

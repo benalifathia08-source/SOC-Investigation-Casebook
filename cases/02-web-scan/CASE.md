@@ -42,7 +42,8 @@ index=botsv1 sourcetype=stream:http src_ip=40.80.148.42 dest_ip=192.168.250.70 a
 
 **3. What did the sensor see?**
 ```spl
-index=botsv1 sourcetype=suricata event_type=alert src_ip=40.80.148.42 dest_ip=192.168.250.70
+index=botsv1 sourcetype=suricata event_type=alert src_ip=40.80.148.42
+  dest_ip=192.168.250.70
 | stats count by alert.signature alert.action | sort 15 -count
 ```
 SQL injection, cross-site scripting, XXE and Shellshock (CVE-2014-6271) attempts. The action is always `allowed`.

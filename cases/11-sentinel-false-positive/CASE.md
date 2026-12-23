@@ -27,7 +27,8 @@ playbook. Azure adds and manages that certificate itself. Nothing was attacked. 
 **1. Which event caused the alert?**
 ```kql
 AuditLogs
-| where TimeGenerated between (datetime(2026-12-22 12:30) .. datetime(2026-12-22 12:50))
+| where TimeGenerated between (
+    datetime(2026-12-22 12:30) .. datetime(2026-12-22 12:50))
 | where OperationName == "Add service principal"
 | project TimeGenerated, OperationName, Result, AdditionalDetails
 ```
@@ -37,7 +38,8 @@ One event, at 12:38:05. Its details contain `ManagedServiceIdentity`, a value fi
 
 **3. The correction**
 ```kql
-| where not(OperationName == "Add service principal" and tostring(AdditionalDetails) has "ManagedServiceIdentity")
+| where not(OperationName == "Add service principal"
+    and tostring(AdditionalDetails) has "ManagedServiceIdentity")
 ```
 Both conditions must be true. A credential added to an *existing* app still raises the alert.
 

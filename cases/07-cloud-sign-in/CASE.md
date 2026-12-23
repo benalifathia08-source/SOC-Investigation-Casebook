@@ -13,7 +13,7 @@
 
 ## Summary
 `bgist@froth[.]ly` signed in from Denver and 52 seconds later from Hong Kong. The same Hong Kong address later used the administrator account `fyodor`.
-Three minutes before the first sign-in, both had received an email from a look-alike domain. No second factor was asked for.
+Two minutes before the first sign-in, both had received an email from a look-alike domain. The Hong Kong sign-ins were not asked for a second factor.
 
 ## Timeline
 | Time | Event | Source |
@@ -31,7 +31,8 @@ Three minutes before the first sign-in, both had received an email from a look-a
 **1. Where do these users sign in from?**
 ```spl
 index=botsv3 sourcetype=ms:aad:signin userPrincipalName=bgist@froth.ly
-| stats count min(_time) as first max(_time) as last by ipAddress location.city location.country loginStatus
+| stats count min(_time) as first max(_time) as last by ipAddress location.city
+  location.country loginStatus
 | sort first | convert ctime(first) ctime(last)
 ```
 Denver at 09:50:17, Hong Kong at 09:51:09. Nobody travels that fast. A VPN could explain it, so the next step is the address itself.
@@ -41,21 +42,36 @@ Denver at 09:50:17, Hong Kong at 09:51:09. Nobody travels that fast. A VPN could
 **2. Who else uses this address?**
 ```spl
 index=botsv3 sourcetype=ms:aad:signin ipAddress=104.207.83.63
-| stats count min(_time) as first max(_time) as last values(mfaRequired) as mfa by userPrincipalName
+| stats count min(_time) as first max(_time) as last values(mfaRequired) as mfa
+  by userPrincipalName
 | convert ctime(first) ctime(last)
 ```
 Two accounts, one after the other. A shared company VPN would show more people, on more days.
 
-**3. What did it do?**
+**3. Why did the second factor not stop it?**
+```spl
+index=botsv3 sourcetype=ms:aad:signin userPrincipalName=bgist@froth.ly
+  ipAddress IN (157.97.121.5, 104.207.83.63)
+| stats count min(_time) as first values(mfaResult) as result by ipAddress mfaRequired
+  appDisplayName
+| sort first | convert ctime(first)
+```
+It was never asked. In Denver it was required, and already met by an earlier check stored in the session. From Hong Kong
+it was *not required*, not even for the same app (`Office365 Shell WCSS-Client`). So the second factor exists, but the rule has a gap.
+
+**4. What did it do?**
 ```spl
 index=botsv3 sourcetype=ms:o365:management ClientIP="104.207.83.63*"
-| stats count min(_time) as first by UserId Operation ObjectId | sort first | convert ctime(first)
+| stats count min(_time) as first by UserId Operation ObjectId
+| sort first
+| convert ctime(first)
 ```
 File sharing as bgist, then mailbox searches and new mailbox rights as fyodor.
 
-**4. How did it begin?**
+**5. How did it begin?**
 ```spl
-index=botsv3 sourcetype=ms:o365:reporting:messagetrace SenderAddress="it@frothly.com" RecipientAddress="*@froth.ly"
+index=botsv3 sourcetype=ms:o365:reporting:messagetrace SenderAddress="it@frothly.com"
+  RecipientAddress="*@froth.ly"
 | table _time SenderAddress RecipientAddress Subject Status FromIP | sort _time
 ```
 A look-alike domain, a spelling mistake in the subject, four targets. The sending server 45.77.53[.]176 is the attacker's control server in case 08.
@@ -73,15 +89,17 @@ Both accounts were taken over. One strange country alone would be weak. Impossib
 link to the phishing server together are not.
 
 **Limits**
+- The logs show that no second factor was required from Hong Kong, not why. The sign-in rules themselves are not in the data.
 - The email content is not in the trace. That the passwords were typed into a fake page is likely, not proven.
 - The browser name sent from Hong Kong is that of a North Korean browser. Anyone can fake this field, so it says nothing about who the attacker is.
 - After 11:15 fyodor signs in from Canada, Britain and the US, and creates a mail rule. This may be the real user or the attacker. Ask the user before undoing it.
 
 ## Containment and escalation
-1. For both users: end all sessions, reset the password, turn on a second factor. A reset alone does not end open sessions.
-2. Remove the mailbox rights and the search made from the Hong Kong address. Review the later changes with the real user.
-3. Block `frothly[.]com`, 45.77.53[.]176 and 104.207.83[.]63. Check the other two people who got the email (`bstoll`, `ghoppy`).
-4. Escalate: an administrator account was used.
+1. For both users: end all sessions and reset the password. A reset alone does not end open sessions.
+2. Require the second factor for **every** sign-in. Find out why the rule did not apply to Hong Kong: an exception, a trusted place, or only some apps covered.
+3. Remove the mailbox rights and the search made from the Hong Kong address. Review the later changes with the real user.
+4. Block `frothly[.]com`, 45.77.53[.]176 and 104.207.83[.]63. Check the other two people who got the email (`bstoll`, `ghoppy`).
+5. Escalate: an administrator account was used.
 
 ## Lesson
 Search the suspicious address, not only the reported user. That one step turned "one odd sign-in" into two stolen accounts.

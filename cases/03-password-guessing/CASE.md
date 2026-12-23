@@ -26,9 +26,11 @@ found the right one, another address used the same password from a normal browse
 ## Evidence
 **1. Who sends passwords to the admin page?**
 ```spl
-index=botsv1 sourcetype=stream:http http_method=POST dest_ip=192.168.250.70 uri_path="/joomla/administrator/index.php"
+index=botsv1 sourcetype=stream:http http_method=POST dest_ip=192.168.250.70
+  uri_path="/joomla/administrator/index.php"
 | rex field=form_data "passwd=(?<pw>[^&]+)" | where isnotnull(pw)
-| stats count dc(pw) as passwords min(_time) as first max(_time) as last values(http_user_agent) as agent by src_ip
+| stats count dc(pw) as passwords min(_time) as first max(_time) as last
+  values(http_user_agent) as agent by src_ip
 | convert ctime(first) ctime(last)
 ```
 23.22.63[.]114: 412 attempts, 412 different passwords, browser name `Python-urllib/2.7`. That is a script with a word list.
@@ -39,10 +41,13 @@ index=botsv1 sourcetype=stream:http http_method=POST dest_ip=192.168.250.70 uri_
 **2. Which password was found?** The server answers `303` to every attempt, so the answer code does not show success.
 A password that a second person uses later does.
 ```spl
-index=botsv1 sourcetype=stream:http http_method=POST dest_ip=192.168.250.70 uri_path="/joomla/administrator/index.php"
+index=botsv1 sourcetype=stream:http http_method=POST dest_ip=192.168.250.70
+  uri_path="/joomla/administrator/index.php"
 | rex field=form_data "passwd=(?<pw>[^&]+)" | where isnotnull(pw)
 | stats count dc(src_ip) as addresses min(_time) as first max(_time) as last by pw
-| where addresses>1 | eval pw="(hidden)", gap=round(last-first,1) | convert ctime(first) ctime(last)
+| where addresses>1
+| eval pw="(hidden)", gap=round(last-first,1)
+| convert ctime(first) ctime(last)
 ```
 Exactly one password was sent by both addresses, 92 seconds apart.
 
