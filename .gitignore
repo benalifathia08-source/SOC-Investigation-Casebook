@@ -1,0 +1,5 @@
+private/
+*.eml
+*.tgz
+*.xlsx
+__pycache__/
