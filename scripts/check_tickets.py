@@ -1,4 +1,4 @@
-"""Checks the tickets: sections, header fields, links, pictures, defanging. Standard library only."""
+"""Checks tickets and documents: sections, header fields, links, pictures, defanging, alert searches. Standard library only."""
 import ipaddress
 import re
 import sys
@@ -37,12 +37,22 @@ def check(path):
     return errors
 
 
+def check_alerts():
+    """The searches shown in docs/ALERTS.md must be the ones that the Splunk app installs."""
+    conf = (ROOT / "splunk/soc_casebook/default/savedsearches.conf").read_text(encoding="utf-8")
+    shown = re.findall(r"```spl\n(.*?)\n```", (ROOT / "docs/ALERTS.md").read_text(encoding="utf-8"), flags=re.S)
+    installed = re.findall(r"^search = (.*?)(?=\n\n|\Z)", conf, flags=re.S | re.M)
+    installed = [s.replace(" \\\n", "\n").strip() for s in installed]
+    return [] if shown and shown == installed else ["docs/ALERTS.md: searches differ from savedsearches.conf"]
+
+
 def main():
     files = [p for p in ROOT.rglob("*.md") if "private" not in p.parts]
     cases = [p for p in files if p.parent.parent.name == "cases"]
     problems = [f"{p.relative_to(ROOT)}: {e}" for p in files for e in check(p)]
     used = "".join(p.read_text(encoding="utf-8") for p in files)
     problems += [f"unused picture: {i.name}" for i in (ROOT / "docs/screenshots").iterdir() if i.name not in used]
+    problems += check_alerts()
     if not cases:
         problems.append("no tickets found")
     print("\n".join(problems) or f"OK: {len(cases)} tickets, {len(files)} documents")
