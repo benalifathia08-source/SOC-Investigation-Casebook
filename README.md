@@ -69,3 +69,6 @@ where one browser process used a full processor core for about 26 minutes.
 | Case 11 | Personal Azure lab, account names removed | - |
 
 No dataset is stored in this repository. The tickets, documents and configuration are under the [MIT licence](LICENSE); material from the sources above keeps its own licence.
+
+---
+**Author:** Fathia Ben Ali · [LinkedIn](https://www.linkedin.com/in/fathia-ben-ali) · [All projects](https://github.com/benalifathia08-source)
