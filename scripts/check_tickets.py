@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SECTIONS = ["Summary", "Timeline", "Evidence", "MITRE ATT&CK", "Verdict and reasoning", "Containment and escalation", "Lesson"]
 FIELDS = ["Alert", "Severity", "Verdict", "Status", "Data source", "Event date"]
-SAFE_HOSTS = {"github.com", "www.splunk.com"}
+SAFE_HOSTS = {"github.com", "www.linkedin.com", "www.splunk.com"}
 
 
 def without_code(text):
